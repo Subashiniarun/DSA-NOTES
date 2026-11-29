@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Notes (Dart)</title>
+<style>
+  :root {
+    --ink: #1e1b4b;
+    --muted: #5b5f97;
+    --glass: rgba(255, 255, 255, 0.72);
+    --line: rgba(129, 140, 248, 0.25);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--ink);
+    min-height: 100vh;
+    background: linear-gradient(160deg, #e0e7ff 0%, #fae8ff 45%, #cffafe 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+
+  /* Floating dreamy orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.55;
+    z-index: -1;
+    animation: float 18s ease-in-out infinite;
+  }
+  .orb.a { width: 340px; height: 340px; background: #a5b4fc; top: -60px; left: -80px; }
+  .orb.b { width: 300px; height: 300px; background: #f0abfc; top: 35%; right: -90px; animation-delay: -6s; }
+  .orb.c { width: 280px; height: 280px; background: #67e8f9; bottom: -60px; left: 25%; animation-delay: -12s; }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50%      { transform: translate(40px, -30px) scale(1.08); }
+  }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 48px 22px 90px; }
+
+  /* Reveal on scroll */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.show { opacity: 1; transform: translateY(0); }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 56px 28px;
+    border-radius: 28px;
+    background: linear-gradient(120deg, #818cf8, #c084fc, #f472b6, #818cf8);
+    background-size: 300% 300%;
+    animation: shimmer 10s ease infinite;
+    color: #fff;
+    box-shadow: 0 20px 50px rgba(129, 140, 248, 0.35);
+    margin-bottom: 40px;
+  }
+  @keyframes shimmer {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .hero h1 { margin: 0 0 10px; font-size: 44px; letter-spacing: 1px; font-weight: 700; }
+  .hero p { margin: 0; opacity: 0.92; font-size: 18px; }
+  .sparkle { display: inline-block; animation: twinkle 2.4s ease-in-out infinite; }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.4; transform: scale(0.9); }
+    50%      { opacity: 1;   transform: scale(1.15); }
+  }
+
+  /* Section headings */
+  h2 {
+    font-size: 27px;
+    margin: 56px 0 20px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  h2::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, #a5b4fc, transparent);
+    border-radius: 2px;
+  }
+
+  /* Glass cards */
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(99, 102, 241, 0.12);
+  }
+
+  /* Word cards */
+  .words {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    padding: 18px;
+  }
+  .word {
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 14px;
+    padding: 14px 16px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .word:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(99, 102, 241, 0.18); }
+  .word h3 { margin: 0 0 4px; font-size: 17px; color: #6366f1; }
+  .word p { margin: 0; font-size: 15px; color: var(--muted); }
+
+  code {
+    background: rgba(30, 27, 75, 0.07);
+    color: #7c3aed;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-family: "Consolas", "Fira Code", monospace;
+    font-size: 14.5px;
+  }
+
+  /* Big-O bars */
+  .bigo { padding: 22px 24px; }
+  .bar-row { display: flex; align-items: center; gap: 14px; margin: 12px 0; }
+  .bar-label { width: 86px; font-weight: 700; font-family: Consolas, monospace; }
+  .track { flex: 1; height: 14px; background: rgba(255,255,255,0.7); border-radius: 8px; overflow: hidden; }
+  .bar {
+    height: 100%;
+    width: 0;
+    border-radius: 8px;
+    transition: width 1.4s cubic-bezier(.2,.8,.2,1);
+  }
+  .bigo.show .bar { width: var(--w); }
+  .bar-desc { font-size: 14px; color: var(--muted); width: 230px; }
+
+  /* Pattern cards */
+  .pattern {
+    padding: 26px 28px;
+    margin: 24px 0;
+    border-left: 6px solid var(--c);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+  }
+  .pattern:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 40px color-mix(in srgb, var(--c) 35%, transparent);
+  }
+  .pattern-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .num {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: var(--c);
+    color: #fff;
+    font-weight: 800;
+    font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    animation: glow 3s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 40%, transparent); }
+    50%      { box-shadow: 0 0 22px 6px color-mix(in srgb, var(--c) 35%, transparent); }
+  }
+  .pattern h3 { margin: 0; font-size: 22px; color: var(--c); }
+  .label {
+    display: block;
+    font-weight: 700;
+    color: var(--c);
+    margin-top: 12px;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 1.2px;
+  }
+  .pattern ul { margin: 6px 0 0; padding-left: 20px; }
+  .pattern li { margin: 4px 0; }
+  .problems { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip {
+    background: #fff;
+    border: 1px solid var(--c);
+    color: var(--c);
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 14px;
+    transition: background 0.25s, color 0.25s;
+  }
+  .chip:hover { background: var(--c); color: #fff; }
+
+  .watch {
+    background: rgba(251, 113, 133, 0.12);
+    border-left: 4px solid #f43f5e;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-top: 12px;
+  }
+
+  /* Steps */
+  .steps { list-style: none; padding: 0; counter-reset: s; }
+  .steps li {
+    counter-increment: s;
+    position: relative;
+    padding: 10px 14px 10px 54px;
+    margin: 10px 0;
+    background: rgba(255,255,255,0.85);
+    border-radius: 12px;
+  }
+  .steps li::before {
+    content: counter(s);
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #34d399, #22d3ee);
+    color: #fff;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Mistakes */
+  .mistake {
+    background: rgba(255,255,255,0.85);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin: 12px 0;
+    border-left: 4px solid #fb923c;
+  }
+  .mistake strong { color: #ea580c; }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    margin-top: 64px;
+    font-size: 16px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+    .bar { width: var(--w); }
+  }
+</style>
+</head>
+<body>
+<div class="orb a"></div>
+<div class="orb b"></div>
+<div class="orb c"></div>
+
+<div class="wrap">
+
+  <header class="hero reveal">
+    <h1><span class="sparkle">✦</span> DSA Notes (Dart) <span class="sparkle">✦</span></h1>
+    <p>Learn the patterns. Recognize the signal. Write it from memory.</p>
+  </header>
+
+  <h2 class="reveal">Part 1: Words You Need to Know</h2>
+  <div class="words glass reveal">
+    <div class="word"><h3>Array / List</h3><p>An ordered row of values, like <code>[4, 7, 9]</code>. Each value has an index. The first index is <b>0</b>.</p></div>
+    <div class="word"><h3>String</h3><p>Text, like <code>"flutter"</code>. <code>input[0]</code> gives <code>'f'</code>.</p></div>
+    <div class="word"><h3>Map</h3><p>A dictionary of key and value pairs. <code>{"apple": 3}</code> means key "apple" has value 3.</p></div>
+    <div class="word"><h3>Set</h3><p>Stores each value once. Answers "is this here?" quickly. No counts or positions.</p></div>
+    <div class="word"><h3>Index</h3><p>The position of an item, counting from 0.</p></div>
+    <div class="word"><h3>Pointer</h3><p>A variable that holds an index. Two pointers means two moving index variables.</p></div>
+    <div class="word"><h3>Swap</h3><p>Exchange two values with a temp variable: <code>temp = a; a = b; b = temp;</code></p></div>
+    <div class="word"><h3>Stack</h3><p>Add and remove only at the top. <b>Last in, first out.</b></p></div>
+    <div class="word"><h3>Recursion</h3><p>A function that calls itself on a smaller problem. Needs a <b>base case</b> to stop.</p></div>
+  </div>
+
+  <h2 class="reveal">Big-O: How Work Grows</h2>
+  <div class="bigo glass reveal" id="bigo">
+    <div class="bar-row"><span class="bar-label" style="color:#10b981">O(1)</span><div class="track"><div class="bar" style="--w:8%;background:linear-gradient(90deg,#34d399,#10b981)"></div></div><span class="bar-desc">Same work for any size (Map lookup)</span></div>
+    <div class="bar-row"><span class="bar-label" style="color:#0ea5e9">O(log n)</span><div class="track"><div class="bar" style="--w:25%;background:linear-gradient(90deg,#38bdf8,#0ea5e9)"></div></div><span class="bar-desc">Grows slowly (binary search)</span></div>
+    <div class="bar-row"><span class="bar-label" style="color:#f59e0b">O(n)</span><div class="track"><div class="bar" style="--w:55%;background:linear-gradient(90deg,#fbbf24,#f59e0b)"></div></div><span class="bar-desc">One pass through the input</span></div>
+    <div class="bar-row"><span class="bar-label" style="color:#f43f5e">O(n²)</span><div class="track"><div class="bar" style="--w:100%;background:linear-gradient(90deg,#fb7185,#f43f5e)"></div></div><span class="bar-desc">Nested loops, slow for big inputs</span></div>
+  </div>
+
+  <h2 class="reveal">Part 2: How to Practice</h2>
+  <ol class="steps reveal">
+    <li>Name the pattern before coding, and say why it fits.</li>
+    <li>Write the solution from memory in Dart.</li>
+    <li>State the time and space complexity.</li>
+    <li>Log the problem in your own tracker, including the ones you struggled with.</li>
+  </ol>
+
+  <h2 class="reveal">Part 3: The Seven Patterns</h2>
+
+  <div class="pattern glass reveal" style="--c:#8b5cf6">
+    <div class="pattern-head"><div class="num">1</div><h3>Hash Map and Set</h3></div>
+    <span class="label">What it means</span>
+    You remember what you've already seen, so you don't search the whole list again.
+    <span class="label">When to use it</span>
+    Finding a pair that adds to a target, checking duplicates, counting occurrences.
+    <span class="label">Key idea</span>
+    Store values as you go. Each lookup is about O(1), so you skip the second loop.
+    <span class="label">Dart tools</span>
+    <ul>
+      <li><code>Map&lt;int, int&gt;</code> and <code>Set&lt;int&gt;</code></li>
+      <li><code>containsKey(x)</code>: is x a key?</li>
+      <li><code>containsValue(x)</code>: is x a value?</li>
+      <li><code>counts[x] = (counts[x] ?? 0) + 1</code></li>
+    </ul>
+    <div class="watch"><b>Watch out:</b> check for the partner <b>before</b> storing the current number.</div>
+    <span class="label">Problems</span>
+    <div class="problems">
+      <span class="chip" style="--c:#8b5cf6">Two Sum</span>
+      <span class="chip" style="--c:#8b5cf6">Contains Duplicate</span>
+      <span class="chip" style="--c:#8b5cf6">Valid Anagram</span>
+      <span class="chip" style="--c:#8b5cf6">Top K Frequent</span>
+    </div>
+  </div>
+
+  <div class="pattern glass reveal" style="--c:#10b981">
+    <div class="pattern-head"><div class="num">2</div><h3>Two Pointers</h3></div>
+    <span class="label">What it means</span>
+    Two index variables move through the list together, usually from opposite ends.
+    <span class="label">When to use it</span>
+    Reversing in place, palindrome checks, sorted data, moving items to one side.
+    <span class="label">Key idea</span>
+    Decide which pointer to move based on the values they point to.
+    <span class="label">Dart tools</span>
+    <ul>
+      <li><code>while (start &lt; end)</code></li>
+      <li><code>start++</code> moves right, <code>end--</code> moves left</li>
+    </ul>
+    <div class="watch"><b>Watch out:</b> <code>end--</code> moves left. Writing <code>end++</code> makes the loop never end.</div>
+    <span class="label">Problems</span>
+    <div class="problems">
+      <span class="chip" style="--c:#10b981">Reverse String</span>
+      <span class="chip" style="--c:#10b981">Palindrome Check</span>
+      <span class="chip" style="--c:#10b981">Move Zeroes</span>
+      <span class="chip" style="--c:#10b981">Merge Sorted Arrays</span>
+    </div>
+  </div>
+
+  <div class="pattern glass reveal" style="--c:#f59e0b">
+    <div class="pattern-head"><div class="num">3</div><h3>Sliding Window</h3></div>
+    <span class="label">What it means</span>
+    A window slides along the list, with a left edge and a right edge.
+    <span class="label">When to use it</span>
+    The longest or shortest contiguous part that meets a condition.
+    <span class="label">Key idea</span>
+    Move the right edge to add items. When the condition breaks, move the left edge until it's valid again.
+    <span class="label">Problems</span>
+    <div class="problems">
+      <span class="chip" style="--c:#f59e0b">Longest Substring Without Repeating Characters</span>
+      <span class="chip" style="--c:#f59e0b">Maximum Subarray</span>
+    </div>
+  </div>
+
+  <div class="pattern glass reveal" style="--c:#ec4899">
+    <div class="pattern-head"><div class="num">4</div><h3>Binary Search</h3></div>
+    <span class="label">What it means</span>
+    In a sorted list, check the middle. Too small means go right. Too big means go left. Each check throws away half.
+    <span class="label">When to use it</span>
+    Sorted data, or the smallest value that satisfies a condition.
+    <span class="label">Key idea</span>
+    <code>mid = (low + high) ~/ 2</code>, then move low or high.
+    <span class="label">Why it's fast</span>
+    A list of 1,000,000 items needs only about 20 checks.
+    <div class="watch"><b>Watch out:</b> use <code>&lt;=</code> in the loop, and update with <code>mid + 1</code> or <code>mid - 1</code>.</div>
+    <span class="label">Problems</span>
+    <div class="problems">
+      <span class="chip" style="--c:#ec4899">Binary Search</span>
+      <span class="chip" style="--c:#ec4899">Search Insert Position</span>
+    </div>
+  </div>
+
+  <div class="pattern glass reveal" style="--c:#6366f1">
+    <div class="pattern-head"><div class="num">5</div><h3>Stack</h3></div>
+    <span class="label">What it means</span>
+    Last in, first out. You add and remove only at the top.
+    <span class="label">When to use it</span>
+    Matching pairs such as brackets, nested structures, next bigger value.
+    <span class="label">Key idea</span>
+    Push while waiting for a match. When a closing item arrives, pop and check that they match.
+    <span class="label">Dart tools</span>
+    <ul><li><code>add(x)</code> pushes, <code>removeLast()</code> pops, <code>isEmpty</code> checks</li></ul>
+    <span class="label">Problems</span>
+    <div class="problems">
+      <span class="chip" style="--c:#6366f1">Valid Parentheses</span>
+      <span class="chip" style="--c:#6366f1">Daily Temperatures</span>
+    </div>
+  </div>
+
+  <div class="pattern glass reveal" style="--c:#f97316">
+    <div class="pattern-head"><div class="num">6</div><h3>Sets for Sequences</h3></div>
+    <span class="label">What it means</span>
+    A run is numbers that go up by one each time, like 1, 2, 3, 4.
+    <span class="label">Key idea</span>
+    Put all numbers in a Set. If <code>n - 1</code> is in the Set, skip n. If not, n starts a run, so count upward.
+    <span class="label">Why it's fast</span>
+    Each number is counted at most twice, so the job is O(n).
+    <span class="label">Problems</span>
+    <div class="problems">
+      <span class="chip" style="--c:#f97316">Longest Consecutive Sequence</span>
+      <span class="chip" style="--c:#f97316">Missing Number</span>
+      <span class="chip" style="--c:#f97316">Summary Ranges</span>
+    </div>
+  </div>
+
+  <div class="pattern glass reveal" style="--c:#14b8a6">
+    <div class="pattern-head"><div class="num">7</div><h3>Recursion and Trees</h3></div>
+    <span class="label">What it means</span>
+    A problem split into smaller versions of itself. A tree node can have children below it.
+    <span class="label">Key idea</span>
+    <ol class="steps" style="padding:0">
+      <li>Define the base case first.</li>
+      <li>Solve one step.</li>
+      <li>Let the function handle the smaller part and trust the result.</li>
+    </ol>
+    <span class="label">Problems</span>
+    <div class="problems">
+      <span class="chip" style="--c:#14b8a6">Reverse Linked List</span>
+      <span class="chip" style="--c:#14b8a6">Maximum Depth of Binary Tree</span>
+    </div>
+  </div>
+
+  <h2 class="reveal">Part 4: Common Mistakes</h2>
+  <div class="reveal">
+    <div class="mistake"><strong>sort()</strong> changes the list and returns nothing. To keep the original: <code>final sorted = [...nums]..sort();</code></div>
+    <div class="mistake"><strong>length</strong> is a property. Write <code>nums.length</code>, not <code>nums.length()</code>.</div>
+    <div class="mistake"><strong>Off-by-one:</strong> check <code>&lt;</code> versus <code>&lt;=</code> and your start and end indexes.</div>
+    <div class="mistake"><strong>Self-pairing:</strong> storing a value before checking for its partner.</div>
+    <div class="mistake"><strong>Infinite loops:</strong> the loop variable must move toward the stop condition.</div>
+  </div>
+
+  <footer class="reveal">Keep going, one pattern a day. Consistency beats cramming. ✨</footer>
+</div>
+
+<script>
+  // Fade sections in as they scroll into view
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('show');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+
+  // Grow the Big-O bars when they come into view
+  const bigo = document.getElementById('bigo');
+  const bigoIO = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('show');
+        bigoIO.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  bigoIO.observe(bigo);
+</script>
+</body>
+</html>
